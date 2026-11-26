@@ -1,0 +1,23 @@
+{
+  "validCustomer": {
+    "email": "customer@practicesoftwaretesting.com",
+    "password": "User01"
+  },
+  "invalidCredentials": {
+    "email": "customer@practicesoftwaretesting.com",
+    "password": "InvalidPassword@999"
+  },
+  "shippingAddress": {
+    "fullName": "Sampath Kumar Veesam",
+    "street": "Plot 42, Hitech City Road, Madhapur",
+    "city": "Hyderabad",
+    "postalCode": "500081",
+    "phone": "9876543210"
+  },
+  "searchKeywords": {
+    "valid": "Wireless",
+    "nonExistent": "ZzzNonExistentItem99999",
+    "xssPayload": "<script>alert('xss')</script>",
+    "boundaryLong": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+}

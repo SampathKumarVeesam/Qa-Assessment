@@ -1,0 +1,16 @@
+{
+  "name": "shopsphere-qa-automation",
+  "version": "1.0.0",
+  "description": "End-to-End Playwright Page Object Model (POM) Automation Suite for ShopSphere",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:chromium": "playwright test --project=chromium",
+    "test:mobile": "playwright test --project=mobile-chrome",
+    "test:report": "playwright show-report reports/html-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "dotenv": "^16.4.5"
+  }
+}

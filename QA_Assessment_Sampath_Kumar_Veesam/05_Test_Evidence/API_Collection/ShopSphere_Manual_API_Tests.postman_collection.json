@@ -1,0 +1,384 @@
+{
+  "info": {
+    "name": "ShopSphere QA Assessment - Manual API Tests",
+    "description": "Manual API testing collection for ShopSphere backend/Swagger endpoints (Auth, Products, Cart, Orders). Update baseUrl variable to match https://myecommers-for-qaautomation.onrender.com/api or your configured API base URL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://myecommers-for-qaautomation.onrender.com/api",
+      "type": "string"
+    },
+    {
+      "key": "customerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testCustomerEmail",
+      "value": "customer@practicesoftwaretesting.com",
+      "type": "string"
+    },
+    {
+      "key": "testCustomerPassword",
+      "value": "User01",
+      "type": "string"
+    },
+    {
+      "key": "testAdminEmail",
+      "value": "admin@practicesoftwaretesting.com",
+      "type": "string"
+    },
+    {
+      "key": "testAdminPassword",
+      "value": "Sampath@123",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth - Valid Customer Login (API-01)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testCustomerEmail}}\",\n  \"password\": \"{{testCustomerPassword}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Positive test: Expect 200 OK with auth token and customer user details."
+      }
+    },
+    {
+      "name": "2. Auth - Invalid Password (API-02)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testCustomerEmail}}\",\n  \"password\": \"WrongPassword@999\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Negative test: Expect 401 Unauthorized with clear error message."
+      }
+    },
+    {
+      "name": "3. Auth - Missing Password Field (API-03)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{testCustomerEmail}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Negative test: Missing required field should return 400 Bad Request."
+      }
+    },
+    {
+      "name": "4. Products - Valid List & Filter Query (API-04)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products?category=Electronics&minPrice=500&maxPrice=3000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "category",
+              "value": "Electronics"
+            },
+            {
+              "key": "minPrice",
+              "value": "500"
+            },
+            {
+              "key": "maxPrice",
+              "value": "3000"
+            }
+          ]
+        },
+        "description": "Positive test: Expect 200 OK and structured product array/object."
+      }
+    },
+    {
+      "name": "5. Products - Invalid / Negative Query Params (API-05)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products?minPrice=abc&maxPrice=-50",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products"
+          ],
+          "query": [
+            {
+              "key": "minPrice",
+              "value": "abc"
+            },
+            {
+              "key": "maxPrice",
+              "value": "-50"
+            }
+          ]
+        },
+        "description": "Negative/Boundary test: Verify error handling or safe filtering on invalid price params."
+      }
+    },
+    {
+      "name": "6. Products - Customer Unauthorized Create Attempt (API-06)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Unauthorized Test Item\",\n  \"price\": 999,\n  \"stock\": 5\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products"
+          ]
+        },
+        "description": "Authorization test: Customer token should be rejected with 401/403."
+      }
+    },
+    {
+      "name": "7. Cart - Valid Add to Cart (API-07)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"quantity\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/cart",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cart"
+          ]
+        },
+        "description": "Positive test: Add valid item quantity with authenticated token."
+      }
+    },
+    {
+      "name": "8. Cart - Unauthenticated Request Without Token (API-08)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"quantity\": 1\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/cart",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cart"
+          ]
+        },
+        "description": "Auth test: Missing Bearer token should return 401 Unauthorized."
+      }
+    },
+    {
+      "name": "9. Cart - Quantity Exceeding Stock Boundary (API-09 / BUG-001)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productId\": 1,\n  \"quantity\": 999\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/cart",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cart"
+          ]
+        },
+        "description": "Boundary/Negative test: Check whether backend blocks quantities exceeding available stock."
+      }
+    },
+    {
+      "name": "10. Orders - Valid Order Creation (API-10)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"shippingAddress\": {\n    \"street\": \"Plot 42, Madhapur\",\n    \"city\": \"Hyderabad\",\n    \"postalCode\": \"500081\",\n    \"phone\": \"9876543210\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "description": "Positive test: Create order with valid shipping details and verify 200/201 response."
+      }
+    },
+    {
+      "name": "11. Orders - Missing Shipping Address (API-11)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders"
+          ]
+        },
+        "description": "Negative test: Missing required shipping payload should return 400 Bad Request."
+      }
+    },
+    {
+      "name": "12. Orders - Cross-User Order Access Check (API-12)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/orders/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "orders",
+            "999999"
+          ]
+        },
+        "description": "Authorization test: Verify non-owned or non-existent order ID is properly rejected (403/404)."
+      }
+    }
+  ]
+}
